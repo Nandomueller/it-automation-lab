@@ -1,15 +1,11 @@
 """Gemeinsames Claude-Modul für alle Projekte."""
 import json
-import logging
-import os
-
 from anthropic import Anthropic, APIError
-from dotenv import load_dotenv
-
-load_dotenv()
+from config import get
+from logger import get_logger
 
 MODEL = "claude-haiku-5-5"
-log = logging.getLogger(__name__)
+log = get_logger("claude")
 
 
 class ClaudeError(Exception):
@@ -17,9 +13,7 @@ class ClaudeError(Exception):
 
 
 def _client() -> Anthropic:
-    key = os.getenv("ANTHROPIC_API_KEY")
-    if not key:
-        raise ClaudeError("ANTHROPIC_API_KEY fehlt in der .env-Datei.")
+    key = get("ANTHROPIC_API_KEY")
     return Anthropic(api_key=key)
 
 
