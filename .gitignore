@@ -224,3 +224,6 @@ __marimo__/
 
 # Protokolle
 logs/
+
+# Editor-Einstellungen
+.vscode/
