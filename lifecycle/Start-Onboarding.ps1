@@ -12,7 +12,9 @@
 [CmdletBinding(SupportsShouldProcess)]
 param(
     [Parameter(Mandatory)]
-    [string]$InputFile
+    [string]$InputFile,
+
+    [string]$LicenseSku = "Office_365_w/o_Teams_Bundle_Business_Premium"
 )
 
 $ErrorActionPreference = "Stop"
@@ -20,7 +22,6 @@ $ErrorActionPreference = "Stop"
 
 # Einstellungen
 $Domain        = "nandolab.onmicrosoft.com"
-$LicenseSku    = "Office_365_w/o_Teams_Bundle_Business_Premium"
 $UsageLocation = "CH"
 $AllGroup      = "GRP-Alle-Mitarbeitenden"
 $DepartmentGroups = @{
