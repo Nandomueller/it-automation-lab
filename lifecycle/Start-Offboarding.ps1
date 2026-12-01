@@ -104,10 +104,19 @@ try {
         }
     }
 
-    # 6. Lizenzen freigeben
+    # 6. Lizenzen freigeben, bei gleichzeitigen Änderungen bis zu dreimal versuchen
     if ($licenses.Count -gt 0 -and $PSCmdlet.ShouldProcess($user.UserPrincipalName, "$($licenses.Count) Lizenz(en) freigeben")) {
-        Set-MgUserLicense -UserId $user.Id -AddLicenses @() -RemoveLicenses $licenses | Out-Null
-        Write-Host "Lizenzen freigegeben." -ForegroundColor Green
+        for ($attempt = 1; $attempt -le 3; $attempt++) {
+            try {
+                Set-MgUserLicense -UserId $user.Id -AddLicenses @() -RemoveLicenses $licenses | Out-Null
+                Write-Host "Lizenzen freigegeben." -ForegroundColor Green
+                break
+            } catch {
+                if ($attempt -eq 3 -or $_.Exception.Message -notmatch "ConcurrencyViolation|409") { throw }
+                Write-Warning "Microsoft verarbeitet noch andere Änderungen. Neuer Versuch in 5 Sekunden ($attempt von 3)."
+                Start-Sleep -Seconds 5
+            }
+        }
     }
 
     # 7. Zusammenfassung

@@ -19,6 +19,7 @@ from logger import get_logger  # noqa: E402
 ABTEILUNGEN = ["Marketing", "Verkauf", "IT"]
 ANFRAGEN = HERE / "anfragen"
 ONBOARDING = HERE / "Start-Onboarding.ps1"
+OFFBOARDING = HERE / "Start-Offboarding.ps1"
 PFLICHTFELDER = ["aktion", "vorname", "nachname", "abteilung", "datum", "funktion", "fehlend"]
 
 log = get_logger("lifecycle")
@@ -87,29 +88,40 @@ def anzeigen(daten: dict) -> None:
     print()
 
 
-def onboarding_starten(daten: dict, dry_run: bool) -> int:
-    """Speichert die Eingabe als JSON-Datei und startet das Onboarding-Skript."""
+def skript_starten(daten: dict, dry_run: bool) -> int:
+    """Speichert die Eingabe als JSON-Datei und startet das passende PowerShell-Skript."""
     ANFRAGEN.mkdir(exist_ok=True)
     zeit = datetime.now().strftime("%Y%m%d-%H%M%S")
-    datei = ANFRAGEN / f"{zeit}-onboarding-{daten['vorname']}-{daten['nachname']}.json".lower()
-    eingabe = {
-        "vorname": daten["vorname"],
-        "nachname": daten["nachname"],
-        "abteilung": daten["abteilung"],
-        "startdatum": daten["datum"],
-        "funktion": daten["funktion"],
-    }
+    aktion = daten["aktion"]
+    datei = ANFRAGEN / f"{zeit}-{aktion}-{daten['vorname']}-{daten['nachname']}.json".lower()
+
+    if aktion == "onboarding":
+        skript = ONBOARDING
+        eingabe = {
+            "vorname": daten["vorname"],
+            "nachname": daten["nachname"],
+            "abteilung": daten["abteilung"],
+            "startdatum": daten["datum"],
+            "funktion": daten["funktion"],
+        }
+    else:
+        skript = OFFBOARDING
+        eingabe = {
+            "vorname": daten["vorname"],
+            "nachname": daten["nachname"],
+            "austrittsdatum": daten["datum"],
+        }
     datei.write_text(json.dumps(eingabe, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    befehl = ["pwsh", "-NoProfile", "-File", str(ONBOARDING), "-InputFile", str(datei)]
+    befehl = ["pwsh", "-NoProfile", "-File", str(skript), "-InputFile", str(datei)]
     if dry_run:
         befehl.append("-WhatIf")
-    log.info("Starte Onboarding für %s %s (Testmodus: %s)", daten["vorname"], daten["nachname"], dry_run)
+    log.info("Starte %s für %s %s (Testmodus: %s)", aktion, daten["vorname"], daten["nachname"], dry_run)
     ergebnis = subprocess.run(befehl)
     if ergebnis.returncode == 0:
-        log.info("Onboarding abgeschlossen")
+        log.info("%s abgeschlossen", aktion)
     else:
-        log.error("Onboarding mit Fehlercode %s beendet", ergebnis.returncode)
+        log.error("%s mit Fehlercode %s beendet", aktion, ergebnis.returncode)
     return ergebnis.returncode
 
 
@@ -136,18 +148,18 @@ def main() -> int:
 
     anzeigen(daten)
 
-    if daten["aktion"] == "offboarding":
-        print("Das Offboarding folgt in AP4 und ist noch nicht umgesetzt.")
-        return 0
-
     if not args.dry_run:
-        antwort = input(f"Benutzer {daten['vorname']} {daten['nachname']} im {daten['abteilung']} anlegen? (j/n) ")
+        if daten["aktion"] == "onboarding":
+            frage = f"Benutzer {daten['vorname']} {daten['nachname']} im {daten['abteilung']} anlegen? (j/n) "
+        else:
+            frage = f"Benutzer {daten['vorname']} {daten['nachname']} sperren und alle Zugriffe entfernen? (j/n) "
+        antwort = input(frage)
         if antwort.strip().lower() != "j":
             print("Abgebrochen, es wurde nichts geändert.")
-            log.info("Onboarding für %s %s abgebrochen", daten["vorname"], daten["nachname"])
+            log.info("%s für %s %s abgebrochen", daten["aktion"], daten["vorname"], daten["nachname"])
             return 0
 
-    return onboarding_starten(daten, args.dry_run)
+    return skript_starten(daten, args.dry_run)
 
 
 if __name__ == "__main__":
