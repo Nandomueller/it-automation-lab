@@ -227,3 +227,6 @@ logs/
 
 # Editor-Einstellungen
 .vscode/
+
+# Erzeugte Lifecycle-Anfragen
+lifecycle/anfragen/

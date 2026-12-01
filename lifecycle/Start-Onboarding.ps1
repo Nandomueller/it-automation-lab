@@ -20,6 +20,12 @@ param(
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "..\common\Connect-Lab.ps1")
 
+# Module ohne Testmodus laden, sonst meldet -WhatIf auch interne Vorgänge der Module
+$whatIf = $WhatIfPreference
+$WhatIfPreference = $false
+Import-Module Microsoft.Graph.Authentication, Microsoft.Graph.Users, Microsoft.Graph.Groups, Microsoft.Graph.Identity.DirectoryManagement, Microsoft.Graph.Users.Actions
+$WhatIfPreference = $whatIf
+
 # Einstellungen
 $Domain        = "nandolab.onmicrosoft.com"
 $UsageLocation = "CH"
