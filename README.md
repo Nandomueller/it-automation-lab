@@ -9,7 +9,7 @@ Ein privates Lernprojekt, in dem ich typische Aufgaben aus dem IT-Support mit Mi
 | Projekt | Inhalt | Stand |
 |---|---|---|
 | **1 Grundlagen** | Test-Tenant, Graph-Anbindung für PowerShell und Python, Claude-Modul, erster MCP-Server | Abgeschlossen |
-| **2 Employee Lifecycle** | Onboarding und Offboarding von Benutzern in Entra ID | Geplant |
+| **2 Employee Lifecycle** | Onboarding und Offboarding von Benutzern in Entra ID, als Terminal-Tool und über Claude Desktop | Abgeschlossen, siehe [lifecycle/README.md](lifecycle/README.md) |
 | **3 E-Mail-Assistent** | Support-Mails analysieren und Antwortentwürfe erstellen | Geplant |
 
 Projekt 2 und 3 verwenden die gemeinsamen Bausteine aus Projekt 1 und enthalten nur ihre eigene Logik.
@@ -35,11 +35,12 @@ it-automation-lab/
 │   ├── logger.py           Einheitliches Protokoll unter logs/
 │   ├── claude_client.py    Claude-API mit JSON-Prüfung und Token-Protokoll
 │   ├── graph_client.py     Microsoft Graph aus Python (App-Anmeldung)
-│   ├── Connect-Lab.ps1     Microsoft Graph aus PowerShell (delegiert)
+│   ├── Connect-Lab.ps1     Microsoft Graph aus PowerShell (delegiert oder als App)
+│   ├── LabHelpers.ps1      Protokoll und Wiederholung für PowerShell
 │   ├── mcp_server.py       MCP-Server mit dem Werkzeug list_lab_users
 │   ├── test_claude.py      Tests T3 und T4
 │   └── test_graph.py       Test T2
-├── lifecycle/              Projekt 2
+├── lifecycle/              Projekt 2: Onboarding und Offboarding
 ├── mail-assistant/         Projekt 3
 ├── docs/                   Dokumentation
 ├── .env.example            Vorlage für die Konfiguration
@@ -124,7 +125,7 @@ Nach einem Neustart von Claude Desktop beantwortet Claude zum Beispiel die Frage
 - **Mensch entscheidet:** Claude Desktop fragt vor jedem Werkzeugaufruf um Erlaubnis.
 - **Nur Testdaten:** Alle Benutzer und Mails sind erfunden.
 
-## Tests
+## Tests Projekt 1
 
 | Nr. | Testfall | Ergebnis |
 |---|---|---|
