@@ -103,6 +103,10 @@ def offboard_user(vorname: str, nachname: str, austrittsdatum: str, testmodus: b
     """Baut einen austretenden Mitarbeiter im Test-Tenant ab: Anmeldung sperren, Sitzungen beenden,
     aus allen Gruppen entfernen und Lizenzen freigeben.
 
+    Wichtig: Die Schritte werden sofort ausgeführt, nicht erst am Austrittsdatum.
+    Das Datum wird nur dokumentiert. Liegt es in der Zukunft, weise den Benutzer
+    darauf hin und frage, ob das Offboarding trotzdem jetzt laufen soll.
+
     austrittsdatum: Austrittsdatum im Format JJJJ-MM-TT.
     testmodus: Standardmässig True, dann wird nur angezeigt, was passieren würde.
     Führe immer zuerst den Testmodus aus und zeige das Ergebnis. Rufe das Werkzeug erst
